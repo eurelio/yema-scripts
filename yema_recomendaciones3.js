@@ -1,5 +1,5 @@
 
-/* YEMA | Recomendaciones de productos — Carrusel 3 Lirios */
+/* YEMA | Recomendaciones de productos — Carrusel */
 (() => {
   "use strict";
 
@@ -28,7 +28,6 @@
 
       if (cleanText(value)) return cleanText(value);
     }
-
     return "";
   }
 
@@ -43,10 +42,8 @@
       throw new Error(`HTTP ${response.status}: ${url.href}`);
     }
 
-    const html = await response.text();
-
     const doc = new DOMParser().parseFromString(
-      html,
+      await response.text(),
       "text/html"
     );
 
@@ -93,7 +90,7 @@
     style.textContent = `
       #${MODULE_ID} {
         width: 100%;
-        margin: 60px auto 0;
+        margin: 85px 0 26px;
         padding: 0;
         background: transparent;
         font-family: 'Open Sans', sans-serif;
@@ -142,10 +139,19 @@
         scroll-behavior: smooth;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
       #${MODULE_ID} .yema-rec-track::-webkit-scrollbar {
         display: none;
+      }
+
+      #${MODULE_ID} .yema-rec-track.is-dragging {
+        cursor: grabbing;
+        scroll-behavior: auto;
+        scroll-snap-type: none;
       }
 
       #${MODULE_ID} .yema-rec-card {
@@ -155,6 +161,7 @@
         color: inherit;
         text-decoration: none;
         scroll-snap-align: start;
+        -webkit-user-drag: none;
       }
 
       #${MODULE_ID} .yema-rec-image-wrap {
@@ -169,6 +176,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        pointer-events: none;
         transition: transform .25s ease;
       }
 
@@ -207,7 +215,6 @@
         height: 38px;
         padding: 0;
         border: 0;
-        border-radius: 0;
         background: #ffffff;
         color: #555555;
         font-family: Arial, sans-serif;
@@ -232,8 +239,7 @@
 
       @media (max-width: 768px) {
         #${MODULE_ID} {
-          margin-top: 50px;
-          padding: 0;
+          margin-top: 75px;
         }
 
         #${MODULE_ID} .yema-rec-title {
@@ -262,9 +268,18 @@
         #${MODULE_ID} .yema-rec-price {
           font-size: 12px;
         }
+      }
 
+      /* Ocultar flechas solo en dispositivos táctiles */
+      @media (hover: none) and (pointer: coarse) {
         #${MODULE_ID} .yema-rec-arrow {
           display: none;
+        }
+
+        #${MODULE_ID} .yema-rec-track {
+          padding-left: 0;
+          padding-right: 0;
+          cursor: auto;
         }
       }
 
@@ -309,8 +324,6 @@
       )
     );
 
-    // La última coincidencia corresponde a la última
-    // descripción duplicada de Empretienda.
     return matches[matches.length - 1] || null;
   }
 
@@ -353,6 +366,7 @@
         img.alt = product.name;
         img.loading = "lazy";
         img.decoding = "async";
+        img.draggable = false;
 
         imageWrap.appendChild(img);
         link.appendChild(imageWrap);
@@ -418,6 +432,67 @@
       });
     });
 
+    /* Arrastre real con mouse */
+    let isDragging = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+    let dragged = false;
+
+    track.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse") return;
+      if (event.button !== 0) return;
+
+      isDragging = true;
+      dragged = false;
+      startX = event.clientX;
+      startScrollLeft = track.scrollLeft;
+
+      track.classList.add("is-dragging");
+      track.setPointerCapture(event.pointerId);
+    });
+
+    track.addEventListener("pointermove", event => {
+      if (!isDragging) return;
+
+      const distance = event.clientX - startX;
+
+      if (Math.abs(distance) > 5) {
+        dragged = true;
+      }
+
+      if (dragged) {
+        event.preventDefault();
+        track.scrollLeft = startScrollLeft - distance;
+      }
+    });
+
+    function stopDragging() {
+      if (!isDragging) return;
+
+      isDragging = false;
+      track.classList.remove("is-dragging");
+
+      if (dragged) {
+        track.dataset.justDragged = "true";
+
+        setTimeout(() => {
+          delete track.dataset.justDragged;
+        }, 150);
+      }
+    }
+
+    track.addEventListener("pointerup", stopDragging);
+    track.addEventListener("pointercancel", stopDragging);
+    track.addEventListener("lostpointercapture", stopDragging);
+
+    /* Evita abrir un producto al terminar de arrastrar */
+    track.addEventListener("click", event => {
+      if (track.dataset.justDragged === "true") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+
     track.addEventListener("scroll", updateArrows, {
       passive: true
     });
@@ -425,6 +500,7 @@
     carousel.append(track, previous, next);
     section.append(heading, subtitle, carousel);
 
+    /* Siempre después del último párrafo de la descripción */
     anchor.insertAdjacentElement("afterend", section);
 
     requestAnimationFrame(updateArrows);
@@ -446,14 +522,13 @@
 
     const items = RECOMMENDATIONS[productId] || [];
 
-    if (items.length !== 4) return;
+    if (!items.length) return;
 
     const description = findDescriptionAnchor();
 
     if (!description) {
       console.warn(
-        "[Yema] No se encontró el final de la descripción. " +
-        "No se insertaron las recomendaciones."
+        "[Yema] No se encontró el final de la descripción."
       );
       return;
     }
@@ -468,12 +543,12 @@
       render(products, description);
 
       console.info(
-        "[Yema] Carrusel de recomendaciones cargado.",
+        "[Yema] Carrusel cargado correctamente.",
         products
       );
     } catch (error) {
       console.error(
-        "[Yema] Error al cargar las recomendaciones:",
+        "[Yema] Error al cargar recomendaciones:",
         error
       );
     }
