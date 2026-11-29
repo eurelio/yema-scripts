@@ -1,5 +1,5 @@
 
-/* YEMA | Recomendaciones de productos — Carrusel sin flechas */
+/* YEMA | Recomendaciones de productos — Carrusel */
 (() => {
   "use strict";
 
@@ -82,7 +82,8 @@
   }
 
   function addStyles() {
-    if (document.getElementById(STYLE_ID)) return;
+    const oldStyle = document.getElementById(STYLE_ID);
+    if (oldStyle) oldStyle.remove();
 
     const style = document.createElement("style");
     style.id = STYLE_ID;
@@ -114,11 +115,11 @@
       }
 
       #${MODULE_ID} .yema-rec-subtitle {
-        margin: 0 0 24px;
+        margin: 0 0 28px;
         padding: 0;
         color: #4a4a4a;
         font-family: 'Open Sans', sans-serif;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 400;
         line-height: 1.5;
       }
@@ -209,8 +210,8 @@
         }
 
         #${MODULE_ID} .yema-rec-subtitle {
-          margin-bottom: 19px;
-          font-size: 13px;
+          margin-bottom: 23px;
+          font-size: 15px;
         }
 
         #${MODULE_ID} .yema-rec-track {
