@@ -20,8 +20,10 @@
     for (const selector of selectors) {
       const node = doc.querySelector(selector);
       const value = node?.getAttribute("content") || node?.textContent;
+
       if (text(value)) return text(value);
     }
+
     return "";
   }
 
@@ -166,7 +168,37 @@
       : "";
   }
 
-  function render(products, form) {
+  // Busca la última aparición del párrafo que cierra la descripción.
+  function findDescriptionAnchor() {
+    const phrase = "Cada pedido se produce a demanda";
+
+    const paragraphs = Array.from(
+      document.querySelectorAll("p")
+    );
+
+    const matches = paragraphs.filter(element =>
+      text(element.innerText).includes(phrase)
+    );
+
+    if (matches.length) {
+      return matches[matches.length - 1];
+    }
+
+    // Alternativa si Empretienda no utiliza etiquetas <p>.
+    const candidates = Array.from(
+      document.querySelectorAll("li, div, section, article")
+    ).filter(element => {
+      if (!text(element.innerText).includes(phrase)) return false;
+
+      return !Array.from(element.children).some(child =>
+        text(child.innerText).includes(phrase)
+      );
+    });
+
+    return candidates[candidates.length - 1] || null;
+  }
+
+  function render(products, anchor) {
     if (document.getElementById(MODULE_ID)) return;
 
     const section = document.createElement("section");
@@ -205,6 +237,7 @@
       const name = document.createElement("span");
       name.className = "yema-rec-name";
       name.textContent = product.name;
+
       link.appendChild(name);
 
       const price = formatPrice(product.price);
@@ -213,6 +246,7 @@
         const priceNode = document.createElement("span");
         priceNode.className = "yema-rec-price";
         priceNode.textContent = price;
+
         link.appendChild(priceNode);
       }
 
@@ -220,7 +254,8 @@
     });
 
     section.append(heading, grid);
-    form.insertAdjacentElement("afterend", section);
+
+    anchor.insertAdjacentElement("afterend", section);
   }
 
   async function init() {
@@ -233,26 +268,44 @@
     if (!form || productId !== CURRENT_PRODUCT_ID) return;
 
     const items = RECOMMENDATIONS[productId] || [];
+
     if (!items.length) return;
 
     addStyles();
 
     try {
-      const products = await Promise.all(items.map(getProduct));
-      render(products, form);
+      const products = await Promise.all(
+        items.map(getProduct)
+      );
+
+      const anchor = findDescriptionAnchor();
+
+      if (!anchor) {
+        console.warn(
+          "[Yema] No se encontró el final de la descripción. No se insertaron las recomendaciones."
+        );
+        return;
+      }
+
+      render(products, anchor);
 
       console.info(
-        "[Yema] Recomendaciones insertadas inmediatamente después del formulario de compra.",
+        "[Yema] Recomendaciones insertadas al final de la descripción.",
         products
       );
 
     } catch (error) {
-      console.error("[Yema] Error al cargar recomendaciones:", error);
+      console.error(
+        "[Yema] Error al cargar recomendaciones:",
+        error
+      );
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
+    document.addEventListener("DOMContentLoaded", init, {
+      once: true
+    });
   } else {
     init();
   }
