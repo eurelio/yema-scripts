@@ -83,8 +83,8 @@
         left: 50%;
         width: 100vw;
         margin: 60px 0 40px -50vw;
-        padding: 34px clamp(18px, 4vw, 48px) 32px;
-        background: #FCEDE4;
+        padding: 32px clamp(18px, 4vw, 48px) 34px;
+        background: #B94B2E;
         font-family: "Open Sans", sans-serif;
       }
 
@@ -95,18 +95,17 @@
       }
 
       #${MODULE_ID} .yema-rec-title {
-        width: 100%;
-        max-width: 340px;
-        margin: 0 auto 27px;
+        margin: 0 0 27px;
         padding: 0;
-        color: #B75135;
+        color: #FFF5EB;
         font-family: "Josefin Sans", sans-serif;
-        font-size: 21px;
-        line-height: 1.45;
+        font-size: 22px;
+        line-height: 1.3;
         font-weight: 500;
-        letter-spacing: .09em;
+        letter-spacing: .075em;
         text-align: center;
         text-transform: uppercase;
+        white-space: nowrap;
       }
 
       #${MODULE_ID} .yema-rec-grid {
@@ -118,7 +117,7 @@
       #${MODULE_ID} .yema-rec-card {
         display: block;
         min-width: 0;
-        color: #493B32;
+        color: #FFF5EB;
         text-decoration: none;
       }
 
@@ -143,7 +142,7 @@
       #${MODULE_ID} .yema-rec-name {
         display: block;
         margin-top: 9px;
-        color: #493B32;
+        color: #FFF5EB;
         font-family: "Open Sans", sans-serif;
         font-size: 14px;
         line-height: 1.25;
@@ -153,7 +152,7 @@
       #${MODULE_ID} .yema-rec-price {
         display: block;
         margin-top: 1px;
-        color: #76695F;
+        color: #F3D5C8;
         font-family: "Open Sans", sans-serif;
         font-size: 13px;
         line-height: 1.25;
@@ -164,15 +163,13 @@
         #${MODULE_ID} {
           margin-top: 50px;
           margin-bottom: 34px;
-          padding: 28px 18px 25px;
+          padding: 27px 18px 25px;
         }
 
         #${MODULE_ID} .yema-rec-title {
-          max-width: 290px;
           margin-bottom: 22px;
           font-size: 17px;
-          line-height: 1.5;
-          letter-spacing: .075em;
+          letter-spacing: .045em;
         }
 
         #${MODULE_ID} .yema-rec-grid {
@@ -187,6 +184,13 @@
         #${MODULE_ID} .yema-rec-price {
           margin-top: 1px;
           font-size: 12px;
+        }
+      }
+
+      @media (max-width: 350px) {
+        #${MODULE_ID} .yema-rec-title {
+          font-size: 15px;
+          letter-spacing: .025em;
         }
       }
     `;
@@ -251,7 +255,7 @@
 
     const heading = document.createElement("h2");
     heading.className = "yema-rec-title";
-    heading.innerHTML = "COMBINÁ TU KIT<br>CON OTROS DISEÑOS";
+    heading.textContent = "COMBINÁ TU KIT";
 
     const grid = document.createElement("div");
     grid.className = "yema-rec-grid";
