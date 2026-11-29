@@ -166,37 +166,7 @@
       : "";
   }
 
-  // Identifica exclusivamente el párrafo final de la descripción.
-  function findDescriptionAnchor() {
-    const phrase = "Cada pedido se produce a demanda";
-
-    const paragraphs = Array.from(document.querySelectorAll("p"));
-
-    const target = paragraphs.find(element =>
-      text(element.innerText).includes(phrase)
-    );
-
-    if (target) return target;
-
-    // Alternativa si el contenido no utiliza etiquetas <p>.
-    const candidates = Array.from(
-      document.querySelectorAll("li, div, section, article")
-    ).filter(element => {
-      if (!text(element.innerText).includes(phrase)) return false;
-
-      return !Array.from(element.children).some(child =>
-        text(child.innerText).includes(phrase)
-      );
-    });
-
-    candidates.sort((a, b) =>
-      text(a.innerText).length - text(b.innerText).length
-    );
-
-    return candidates[0] || null;
-  }
-
-  function render(products, anchor) {
+  function render(products, form) {
     if (document.getElementById(MODULE_ID)) return;
 
     const section = document.createElement("section");
@@ -250,7 +220,7 @@
     });
 
     section.append(heading, grid);
-    anchor.insertAdjacentElement("afterend", section);
+    form.insertAdjacentElement("afterend", section);
   }
 
   async function init() {
@@ -269,19 +239,10 @@
 
     try {
       const products = await Promise.all(items.map(getProduct));
-      const anchor = findDescriptionAnchor();
-
-      if (!anchor) {
-        console.warn(
-          "[Yema] No se encontró el final de la descripción. No se insertaron las recomendaciones."
-        );
-        return;
-      }
-
-      render(products, anchor);
+      render(products, form);
 
       console.info(
-        "[Yema] Recomendaciones insertadas después de la descripción.",
+        "[Yema] Recomendaciones insertadas inmediatamente después del formulario de compra.",
         products
       );
 
