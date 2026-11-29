@@ -1,5 +1,5 @@
 
-/* YEMA | Recomendaciones de productos — Carrusel */
+/* YEMA | Recomendaciones de productos — Carrusel sin flechas */
 (() => {
   "use strict";
 
@@ -123,18 +123,13 @@
         line-height: 1.5;
       }
 
-      #${MODULE_ID} .yema-rec-carousel {
-        position: relative;
-        width: 100%;
-      }
-
       #${MODULE_ID} .yema-rec-track {
         display: flex;
         gap: 16px;
         width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
-        padding: 0 38px 8px;
+        padding: 0 0 8px;
         scroll-snap-type: x mandatory;
         scroll-behavior: smooth;
         scrollbar-width: none;
@@ -204,39 +199,6 @@
         line-height: 1.4;
       }
 
-      #${MODULE_ID} .yema-rec-arrow {
-        position: absolute;
-        top: 42%;
-        z-index: 2;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 38px;
-        padding: 0;
-        border: 0;
-        background: #ffffff;
-        color: #555555;
-        font-family: Arial, sans-serif;
-        font-size: 29px;
-        font-weight: 300;
-        line-height: 1;
-        cursor: pointer;
-      }
-
-      #${MODULE_ID} .yema-rec-arrow--prev {
-        left: 0;
-      }
-
-      #${MODULE_ID} .yema-rec-arrow--next {
-        right: 0;
-      }
-
-      #${MODULE_ID} .yema-rec-arrow:disabled {
-        opacity: .2;
-        cursor: default;
-      }
-
       @media (max-width: 768px) {
         #${MODULE_ID} {
           margin-top: 75px;
@@ -253,7 +215,6 @@
 
         #${MODULE_ID} .yema-rec-track {
           gap: 12px;
-          padding: 0 0 8px;
         }
 
         #${MODULE_ID} .yema-rec-card {
@@ -270,15 +231,8 @@
         }
       }
 
-      /* Ocultar flechas solo en dispositivos táctiles */
       @media (hover: none) and (pointer: coarse) {
-        #${MODULE_ID} .yema-rec-arrow {
-          display: none;
-        }
-
         #${MODULE_ID} .yema-rec-track {
-          padding-left: 0;
-          padding-right: 0;
           cursor: auto;
         }
       }
@@ -345,9 +299,6 @@
     subtitle.className = "yema-rec-subtitle";
     subtitle.textContent = "Descubrí otros diseños";
 
-    const carousel = document.createElement("div");
-    carousel.className = "yema-rec-carousel";
-
     const track = document.createElement("div");
     track.className = "yema-rec-track";
 
@@ -389,50 +340,7 @@
       track.appendChild(link);
     });
 
-    const previous = document.createElement("button");
-    previous.type = "button";
-    previous.className =
-      "yema-rec-arrow yema-rec-arrow--prev";
-    previous.setAttribute(
-      "aria-label",
-      "Ver productos anteriores"
-    );
-    previous.textContent = "‹";
-
-    const next = document.createElement("button");
-    next.type = "button";
-    next.className =
-      "yema-rec-arrow yema-rec-arrow--next";
-    next.setAttribute(
-      "aria-label",
-      "Ver más productos"
-    );
-    next.textContent = "›";
-
-    function updateArrows() {
-      const maxScroll =
-        track.scrollWidth - track.clientWidth;
-
-      previous.disabled = track.scrollLeft <= 2;
-      next.disabled =
-        track.scrollLeft >= maxScroll - 2;
-    }
-
-    previous.addEventListener("click", () => {
-      track.scrollBy({
-        left: -track.clientWidth,
-        behavior: "smooth"
-      });
-    });
-
-    next.addEventListener("click", () => {
-      track.scrollBy({
-        left: track.clientWidth,
-        behavior: "smooth"
-      });
-    });
-
-    /* Arrastre real con mouse */
+    /* Arrastre con mouse */
     let isDragging = false;
     let startX = 0;
     let startScrollLeft = 0;
@@ -485,7 +393,6 @@
     track.addEventListener("pointercancel", stopDragging);
     track.addEventListener("lostpointercapture", stopDragging);
 
-    /* Evita abrir un producto al terminar de arrastrar */
     track.addEventListener("click", event => {
       if (track.dataset.justDragged === "true") {
         event.preventDefault();
@@ -493,18 +400,9 @@
       }
     }, true);
 
-    track.addEventListener("scroll", updateArrows, {
-      passive: true
-    });
+    section.append(heading, subtitle, track);
 
-    carousel.append(track, previous, next);
-    section.append(heading, subtitle, carousel);
-
-    /* Siempre después del último párrafo de la descripción */
     anchor.insertAdjacentElement("afterend", section);
-
-    requestAnimationFrame(updateArrows);
-    window.addEventListener("resize", updateArrows);
   }
 
   async function init() {
