@@ -1,5 +1,5 @@
 
-/* YEMA | Recomendaciones de productos — 3 Lirios */
+/* YEMA | Recomendaciones de productos  3 Lirios */
 (() => {
   "use strict";
 
