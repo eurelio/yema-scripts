@@ -6,38 +6,25 @@
 
   const RECOMMENDATIONS = {
     "26933547": [
-      {
-        url: "/kit-cuadrito/margaritas",
-        name: "Margaritas"
-      },
-      {
-        url: "/kit-cuadrito/3-honguitos",
-        name: "3 Honguitos"
-      }
+      { url: "/kit-cuadrito/margaritas", name: "Margaritas" },
+      { url: "/kit-cuadrito/3-honguitos", name: "3 Honguitos" }
     ]
   };
 
   const MODULE_ID = "yema-recommendations";
   const STYLE_ID = "yema-recommendations-style";
 
-  const text = value =>
-    (value || "").replace(/\s+/g, " ").trim();
+  const text = value => (value || "").replace(/\s+/g, " ").trim();
 
-  // Obtiene metadatos de las fichas de producto.
   function meta(doc, selectors) {
     for (const selector of selectors) {
       const node = doc.querySelector(selector);
-      const value =
-        node?.getAttribute("content") ||
-        node?.textContent;
-
+      const value = node?.getAttribute("content") || node?.textContent;
       if (text(value)) return text(value);
     }
-
     return "";
   }
 
-  // Obtiene los datos de cada producto recomendado.
   async function getProduct(item) {
     const response = await fetch(item.url, {
       credentials: "same-origin"
@@ -70,8 +57,7 @@
     ]);
 
     const canonical =
-      doc.querySelector('link[rel="canonical"]')?.href ||
-      response.url;
+      doc.querySelector('link[rel="canonical"]')?.href || response.url;
 
     return {
       name: (title || item.name).replace(/\s*[|–-]\s*Yema.*$/i, ""),
@@ -81,7 +67,6 @@
     };
   }
 
-  // Estilos del módulo.
   function addStyles() {
     if (document.getElementById(STYLE_ID)) return;
 
@@ -169,11 +154,8 @@
     document.head.appendChild(style);
   }
 
-  // Formatea el precio.
   function formatPrice(value) {
-    const number = Number(
-      String(value || "").replace(",", ".")
-    );
+    const number = Number(String(value || "").replace(",", "."));
 
     return Number.isFinite(number) && number > 0
       ? new Intl.NumberFormat("es-AR", {
@@ -184,14 +166,11 @@
       : "";
   }
 
-  // Busca el párrafo que contiene el tiempo de despacho.
+  // Identifica exclusivamente el párrafo final de la descripción.
   function findDescriptionAnchor() {
-    const phrase = "2 a 5 días hábiles";
+    const phrase = "Cada pedido se produce a demanda";
 
-    // Primero buscamos directamente el párrafo.
-    const paragraphs = Array.from(
-      document.querySelectorAll("p")
-    );
+    const paragraphs = Array.from(document.querySelectorAll("p"));
 
     const target = paragraphs.find(element =>
       text(element.innerText).includes(phrase)
@@ -199,16 +178,12 @@
 
     if (target) return target;
 
-    // Alternativa si Empretienda utiliza otra estructura HTML.
+    // Alternativa si el contenido no utiliza etiquetas <p>.
     const candidates = Array.from(
       document.querySelectorAll("li, div, section, article")
     ).filter(element => {
-      const content = text(element.innerText);
+      if (!text(element.innerText).includes(phrase)) return false;
 
-      if (!content.includes(phrase)) return false;
-
-      // Evita elegir contenedores grandes si hay
-      // un elemento hijo más específico.
       return !Array.from(element.children).some(child =>
         text(child.innerText).includes(phrase)
       );
@@ -221,13 +196,11 @@
     return candidates[0] || null;
   }
 
-  // Construye y muestra las recomendaciones.
   function render(products, anchor) {
     if (document.getElementById(MODULE_ID)) return;
 
     const section = document.createElement("section");
     section.id = MODULE_ID;
-
     section.setAttribute(
       "aria-label",
       "También te puede interesar"
@@ -242,7 +215,6 @@
 
     products.forEach(product => {
       const link = document.createElement("a");
-
       link.className = "yema-rec-card";
       link.href = product.url;
 
@@ -263,7 +235,6 @@
       const name = document.createElement("span");
       name.className = "yema-rec-name";
       name.textContent = product.name;
-
       link.appendChild(name);
 
       const price = formatPrice(product.price);
@@ -272,7 +243,6 @@
         const priceNode = document.createElement("span");
         priceNode.className = "yema-rec-price";
         priceNode.textContent = price;
-
         link.appendChild(priceNode);
       }
 
@@ -280,12 +250,9 @@
     });
 
     section.append(heading, grid);
-
-    // Inserta las recomendaciones después del plazo de despacho.
     anchor.insertAdjacentElement("afterend", section);
   }
 
-  // Inicialización.
   async function init() {
     const form = document.querySelector("#add_to_cart-form");
 
@@ -293,25 +260,20 @@
       ?.querySelector('input[name="product"]')
       ?.value;
 
-    // Solo funciona en la ficha de 3 Lirios.
     if (!form || productId !== CURRENT_PRODUCT_ID) return;
 
     const items = RECOMMENDATIONS[productId] || [];
-
     if (!items.length) return;
 
     addStyles();
 
     try {
-      const products = await Promise.all(
-        items.map(getProduct)
-      );
-
+      const products = await Promise.all(items.map(getProduct));
       const anchor = findDescriptionAnchor();
 
       if (!anchor) {
         console.warn(
-          "[Yema] No se encontró el párrafo de despacho. No se insertaron las recomendaciones."
+          "[Yema] No se encontró el final de la descripción. No se insertaron las recomendaciones."
         );
         return;
       }
@@ -319,26 +281,18 @@
       render(products, anchor);
 
       console.info(
-        "[Yema] Recomendaciones insertadas después del plazo de despacho.",
+        "[Yema] Recomendaciones insertadas después de la descripción.",
         products
       );
 
     } catch (error) {
-      console.error(
-        "[Yema] Error al cargar recomendaciones:",
-        error
-      );
+      console.error("[Yema] Error al cargar recomendaciones:", error);
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      init,
-      { once: true }
-    );
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   } else {
     init();
   }
-
 })();
