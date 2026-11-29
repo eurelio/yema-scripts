@@ -1,3 +1,4 @@
+
 /* YEMA | Recomendaciones de productos — 3 Lirios */
 (() => {
   "use strict";
@@ -77,37 +78,42 @@
 
     style.textContent = `
       #${MODULE_ID} {
-        margin: 32px 0 26px;
-        padding-top: 22px;
-        border-top: 1px solid rgba(0,0,0,.12);
-        font-family: inherit;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 48px 0 40px;
+        padding: 27px 20px 25px;
+        background: #F5F0E9;
+        border-radius: 3px;
+        font-family: "Open Sans", sans-serif;
       }
 
       #${MODULE_ID} .yema-rec-title {
-        margin: 0 0 16px;
-        font: inherit;
-        font-size: 20px;
-        line-height: 1.25;
+        margin: 0 0 23px;
+        padding: 0;
+        color: #493B32;
+        font-family: "Josefin Sans", sans-serif;
+        font-size: 22px;
+        line-height: 1.3;
         font-weight: 600;
       }
 
       #${MODULE_ID} .yema-rec-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
+        gap: 16px;
       }
 
       #${MODULE_ID} .yema-rec-card {
         display: block;
         min-width: 0;
-        color: inherit;
+        color: #493B32;
         text-decoration: none;
       }
 
       #${MODULE_ID} .yema-rec-image-wrap {
         aspect-ratio: 1 / 1;
         overflow: hidden;
-        background: #f3f1ed;
+        background: #EEE6DC;
       }
 
       #${MODULE_ID} .yema-rec-image {
@@ -115,7 +121,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform .25s ease;
+        transition: transform .3s ease;
       }
 
       #${MODULE_ID} .yema-rec-card:hover .yema-rec-image {
@@ -124,31 +130,46 @@
 
       #${MODULE_ID} .yema-rec-name {
         display: block;
-        margin-top: 9px;
+        margin-top: 11px;
+        color: #493B32;
+        font-family: "Open Sans", sans-serif;
         font-size: 14px;
-        line-height: 1.35;
+        line-height: 1.4;
         font-weight: 600;
       }
 
       #${MODULE_ID} .yema-rec-price {
         display: block;
         margin-top: 4px;
+        color: #76695F;
+        font-family: "Open Sans", sans-serif;
         font-size: 13px;
-        opacity: .8;
+        line-height: 1.4;
+        font-weight: 400;
       }
 
       @media (max-width: 480px) {
         #${MODULE_ID} {
-          margin-top: 25px;
-          padding-top: 19px;
-        }
-
-        #${MODULE_ID} .yema-rec-grid {
-          gap: 10px;
+          margin: 42px 0 34px;
+          padding: 23px 14px 22px;
         }
 
         #${MODULE_ID} .yema-rec-title {
-          font-size: 18px;
+          margin-bottom: 19px;
+          font-size: 20px;
+        }
+
+        #${MODULE_ID} .yema-rec-grid {
+          gap: 11px;
+        }
+
+        #${MODULE_ID} .yema-rec-name {
+          margin-top: 9px;
+          font-size: 13px;
+        }
+
+        #${MODULE_ID} .yema-rec-price {
+          font-size: 12px;
         }
       }
     `;
@@ -205,12 +226,12 @@
     section.id = MODULE_ID;
     section.setAttribute(
       "aria-label",
-      "También te puede interesar"
+      "Combiná tu kit con otros diseños"
     );
 
     const heading = document.createElement("h2");
     heading.className = "yema-rec-title";
-    heading.textContent = "También te puede interesar";
+    heading.textContent = "Combiná tu kit con otros diseños";
 
     const grid = document.createElement("div");
     grid.className = "yema-rec-grid";
@@ -237,7 +258,6 @@
       const name = document.createElement("span");
       name.className = "yema-rec-name";
       name.textContent = product.name;
-
       link.appendChild(name);
 
       const price = formatPrice(product.price);
@@ -246,7 +266,6 @@
         const priceNode = document.createElement("span");
         priceNode.className = "yema-rec-price";
         priceNode.textContent = price;
-
         link.appendChild(priceNode);
       }
 
@@ -254,7 +273,6 @@
     });
 
     section.append(heading, grid);
-
     anchor.insertAdjacentElement("afterend", section);
   }
 
@@ -282,7 +300,7 @@
 
       if (!anchor) {
         console.warn(
-          "[Yema] No se encontró el final de la descripción. No se insertaron las recomendaciones."
+          "[Yema] No se encontró el final de la descripción."
         );
         return;
       }
