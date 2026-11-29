@@ -83,8 +83,8 @@
         left: 50%;
         width: 100vw;
         margin: 60px 0 40px -50vw;
-        padding: 29px clamp(18px, 4vw, 48px) 27px;
-        background: #EDECE8;
+        padding: 34px clamp(18px, 4vw, 48px) 32px;
+        background: #FCEDE4;
         font-family: "Open Sans", sans-serif;
       }
 
@@ -95,14 +95,17 @@
       }
 
       #${MODULE_ID} .yema-rec-title {
-        margin: 0 0 23px;
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto 27px;
         padding: 0;
-        color: #493B32;
+        color: #B75135;
         font-family: "Josefin Sans", sans-serif;
-        font-size: 19px;
-        line-height: 1.35;
-        font-weight: 600;
-        letter-spacing: .035em;
+        font-size: 21px;
+        line-height: 1.45;
+        font-weight: 500;
+        letter-spacing: .09em;
+        text-align: center;
         text-transform: uppercase;
       }
 
@@ -161,13 +164,15 @@
         #${MODULE_ID} {
           margin-top: 50px;
           margin-bottom: 34px;
-          padding: 24px 18px 23px;
+          padding: 28px 18px 25px;
         }
 
         #${MODULE_ID} .yema-rec-title {
-          margin-bottom: 19px;
-          font-size: 16px;
-          letter-spacing: .025em;
+          max-width: 290px;
+          margin-bottom: 22px;
+          font-size: 17px;
+          line-height: 1.5;
+          letter-spacing: .075em;
         }
 
         #${MODULE_ID} .yema-rec-grid {
@@ -246,7 +251,7 @@
 
     const heading = document.createElement("h2");
     heading.className = "yema-rec-title";
-    heading.textContent = "Combiná tu kit con otros diseños";
+    heading.innerHTML = "COMBINÁ TU KIT<br>CON OTROS DISEÑOS";
 
     const grid = document.createElement("div");
     grid.className = "yema-rec-grid";
