@@ -4,12 +4,13 @@
 
   const MODULE_ID = "yema-recommendations";
   const STYLE_ID = "yema-recommendations-style";
+
   const CATEGORY_PATHS = {
     "kit-cuadrito": "/kit-cuadrito",
     "kit-cuadro": "/kit-cuadro"
   };
 
-  // Matriz definitiva Kit Cuadrito.
+  // MATRIZ KIT CUADRITO
   const CATALOGS = {
     "kit-cuadrito": {
       "casita-floral": {
@@ -90,7 +91,7 @@
       }
     },
 
-    // Matriz definitiva Kit Cuadro.
+    // MATRIZ KIT CUADRO
     "kit-cuadro": {
       "jardin-de-primavera": {
         name: "Jardín de Primavera",
@@ -158,7 +159,9 @@
       const value =
         node.getAttribute("content") || node.textContent;
 
-      if (cleanText(value)) return cleanText(value);
+      if (cleanText(value)) {
+        return cleanText(value);
+      }
     }
 
     return "";
@@ -176,6 +179,7 @@
   function getCurrentProduct() {
     const parts = window.location.pathname.split("/").filter(Boolean);
     const category = parts.find(part => CATEGORY_PATHS[part]);
+
     if (!category) return null;
 
     const categoryIndex = parts.indexOf(category);
@@ -235,13 +239,8 @@
       response.url;
 
     return {
-      name: (title || fallback).replace(
-        /\s*[|–-]\s*Yema.*$/i,
-        ""
-      ),
-      image: image
-        ? new URL(image, response.url).href
-        : "",
+      name: (title || fallback).replace(/\s*[|–-]\s*Yema.*$/i, ""),
+      image: image ? new URL(image, response.url).href : "",
       price,
       url: canonical
     };
@@ -289,12 +288,15 @@
 
     style.textContent = `
       #${MODULE_ID} {
+        display: block;
         width: 100%;
+        max-width: 100%;
         margin: 85px 0 26px;
         padding: 0;
         background: transparent;
         font-family: 'Open Sans', sans-serif;
         box-sizing: border-box;
+        clear: both;
       }
 
       #${MODULE_ID} * {
@@ -323,40 +325,28 @@
         line-height: 1.5;
       }
 
+      /* DESKTOP: cuatro tarjetas visibles en una grilla */
       #${MODULE_ID} .yema-rec-track {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
         width: 100%;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding: 0 0 8px;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        cursor: grab;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-
-      #${MODULE_ID} .yema-rec-track::-webkit-scrollbar {
-        display: none;
-      }
-
-      #${MODULE_ID} .yema-rec-track.is-dragging {
-        cursor: grabbing;
-        scroll-behavior: auto;
-        scroll-snap-type: none;
+        overflow: visible;
+        padding: 0;
+        margin: 0;
       }
 
       #${MODULE_ID} .yema-rec-card {
         display: block;
-        flex: 0 0 calc((100% - 16px) / 2);
+        width: 100%;
         min-width: 0;
         color: inherit;
         text-decoration: none;
-        scroll-snap-align: start;
-        -webkit-user-drag: none;
+        cursor: pointer;
+      }
+
+      #${MODULE_ID} .yema-rec-card:hover {
+        text-decoration: none;
       }
 
       #${MODULE_ID} .yema-rec-image-wrap {
@@ -399,6 +389,19 @@
         line-height: 1.4;
       }
 
+      /* TABLET: dos columnas */
+      @media (min-width: 769px) and (max-width: 1024px) {
+        #${MODULE_ID} .yema-rec-track {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        #${MODULE_ID} .yema-rec-name {
+          font-size: 13px;
+        }
+      }
+
+      /* MOBILE: carrusel táctil */
       @media (max-width: 768px) {
         #${MODULE_ID} {
           margin-top: 75px;
@@ -414,11 +417,26 @@
         }
 
         #${MODULE_ID} .yema-rec-track {
+          display: flex;
           gap: 12px;
+          width: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          padding: 0 0 8px;
+          scroll-snap-type: x mandatory;
+          scroll-behavior: smooth;
+          scrollbar-width: none;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        #${MODULE_ID} .yema-rec-track::-webkit-scrollbar {
+          display: none;
         }
 
         #${MODULE_ID} .yema-rec-card {
           flex: 0 0 62%;
+          width: 62%;
+          scroll-snap-align: start;
         }
 
         #${MODULE_ID} .yema-rec-name {
@@ -428,12 +446,6 @@
 
         #${MODULE_ID} .yema-rec-price {
           font-size: 12px;
-        }
-      }
-
-      @media (hover: none) and (pointer: coarse) {
-        #${MODULE_ID} .yema-rec-track {
-          cursor: auto;
         }
       }
 
@@ -469,7 +481,7 @@
       : "";
   }
 
-  // Busca el párrafo de anclaje que realmente está visible.
+  // Encuentra el párrafo de anclaje visible.
   function findDescriptionAnchor() {
     const paragraphs = [
       ...document.querySelectorAll(".product-vip__description p")
@@ -483,17 +495,12 @@
   }
 
   function render(products, anchor) {
-    // Elimina una instancia anterior que pudiera haber quedado
-    // insertada en el contenedor oculto para escritorio o mobile.
-    const existingModule = document.getElementById(MODULE_ID);
-    if (existingModule) existingModule.remove();
+    // Elimina una instancia anterior, si existe.
+    document.getElementById(MODULE_ID)?.remove();
 
     const section = document.createElement("section");
     section.id = MODULE_ID;
-    section.setAttribute(
-      "aria-label",
-      "También te puede gustar"
-    );
+    section.setAttribute("aria-label", "También te puede gustar");
 
     const heading = document.createElement("h2");
     heading.className = "yema-rec-title";
@@ -544,66 +551,21 @@
       track.appendChild(link);
     });
 
-    // Arrastre con mouse en escritorio.
-    let isDragging = false;
-    let startX = 0;
-    let startScrollLeft = 0;
-    let dragged = false;
-
-    track.addEventListener("pointerdown", event => {
-      if (event.pointerType !== "mouse" || event.button !== 0) return;
-
-      isDragging = true;
-      dragged = false;
-      startX = event.clientX;
-      startScrollLeft = track.scrollLeft;
-
-      track.classList.add("is-dragging");
-      track.setPointerCapture(event.pointerId);
-    });
-
-    track.addEventListener("pointermove", event => {
-      if (!isDragging) return;
-
-      const distance = event.clientX - startX;
-
-      if (Math.abs(distance) > 5) dragged = true;
-
-      if (dragged) {
-        event.preventDefault();
-        track.scrollLeft = startScrollLeft - distance;
-      }
-    });
-
-    function stopDragging() {
-      if (!isDragging) return;
-
-      isDragging = false;
-      track.classList.remove("is-dragging");
-
-      if (dragged) {
-        track.dataset.justDragged = "true";
-
-        window.setTimeout(
-          () => delete track.dataset.justDragged,
-          150
-        );
-      }
-    }
-
-    track.addEventListener("pointerup", stopDragging);
-    track.addEventListener("pointercancel", stopDragging);
-    track.addEventListener("lostpointercapture", stopDragging);
-
-    track.addEventListener("click", event => {
-      if (track.dataset.justDragged === "true") {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    }, true);
-
     section.append(heading, subtitle, track);
-    anchor.insertAdjacentElement("afterend", section);
+
+    /*
+      Inserta el módulo después del contenedor completo de la ficha.
+      De esta manera no queda encerrado en la columna de descripción.
+    */
+    const productContainer = anchor.closest(".product-vip__container");
+    const productSection = anchor.closest("section.product-vip");
+
+    const insertionPoint =
+      productContainer ||
+      productSection ||
+      anchor;
+
+    insertionPoint.insertAdjacentElement("afterend", section);
   }
 
   async function init() {
@@ -614,7 +576,7 @@
 
     if (!anchor) {
       console.warn(
-        "[Yema] No se encontró el final de la descripción."
+        "[Yema] No se encontró el párrafo de anclaje de la descripción."
       );
       return;
     }
@@ -625,8 +587,8 @@
       const categoryLinks = await getCategoryLinks(current.categoryUrl);
 
       const results = await Promise.allSettled(
-        current.product.recommendations.map(
-          slug => getProduct(
+        current.product.recommendations.map(slug =>
+          getProduct(
             slug,
             current.categoryUrl,
             current.catalog,
