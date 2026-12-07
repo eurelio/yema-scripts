@@ -295,17 +295,19 @@
         box-sizing: border-box;
       }
 
-      #${MODULE_ID} {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        margin: 85px 0 26px;
-        padding: 0;
-        background: transparent;
-        font-family: 'Open Sans', sans-serif;
-        box-sizing: border-box;
-        clear: both;
-      }
+     #${MODULE_ID} {
+  display: block;
+  position: relative;
+  left: -70px;
+  width: calc(100% + 70px);
+  max-width: none;
+  margin: 85px 0 26px;
+  padding: 0;
+  background: transparent;
+  font-family: 'Open Sans', sans-serif;
+  box-sizing: border-box;
+  clear: both;
+}
 
       #${MODULE_ID} * {
         box-sizing: border-box;
