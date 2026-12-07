@@ -4,13 +4,12 @@
 
   const MODULE_ID = "yema-recommendations";
   const STYLE_ID = "yema-recommendations-style";
-
   const CATEGORY_PATHS = {
     "kit-cuadrito": "/kit-cuadrito",
     "kit-cuadro": "/kit-cuadro"
   };
 
-  // MATRIZ DEFINITIVA — KIT CUADRITO
+  // Matriz definitiva Kit Cuadrito.
   const CATALOGS = {
     "kit-cuadrito": {
       "casita-floral": {
@@ -91,7 +90,7 @@
       }
     },
 
-    // MATRIZ DEFINITIVA — KIT CUADRO
+    // Matriz definitiva Kit Cuadro.
     "kit-cuadro": {
       "jardin-de-primavera": {
         name: "Jardín de Primavera",
@@ -175,12 +174,8 @@
   }
 
   function getCurrentProduct() {
-    const parts = window.location.pathname
-      .split("/")
-      .filter(Boolean);
-
+    const parts = window.location.pathname.split("/").filter(Boolean);
     const category = parts.find(part => CATEGORY_PATHS[part]);
-
     if (!category) return null;
 
     const categoryIndex = parts.indexOf(category);
@@ -271,11 +266,7 @@
       const href = anchor.getAttribute("href");
       if (!href) return;
 
-      const path = new URL(
-        href,
-        window.location.origin
-      ).pathname;
-
+      const path = new URL(href, window.location.origin).pathname;
       const parts = path.split("/").filter(Boolean);
       const category = parts.find(part => CATEGORY_PATHS[part]);
 
@@ -478,19 +469,24 @@
       : "";
   }
 
+  // Busca el párrafo de anclaje que realmente está visible.
   function findDescriptionAnchor() {
-  const paragraphs = [
-    ...document.querySelectorAll(".product-vip__description p")
-  ];
+    const paragraphs = [
+      ...document.querySelectorAll(".product-vip__description p")
+    ];
 
-  return paragraphs.find(p =>
-    p.innerText.includes("Cada pedido se produce a demanda") &&
-    p.getClientRects().length > 0
-  ) || null;
-}
+    return paragraphs.find(paragraph =>
+      cleanText(paragraph.innerText).includes(
+        "Cada pedido se produce a demanda"
+      ) && paragraph.getClientRects().length > 0
+    ) || null;
+  }
 
   function render(products, anchor) {
-    if (document.getElementById(MODULE_ID)) return;
+    // Elimina una instancia anterior que pudiera haber quedado
+    // insertada en el contenedor oculto para escritorio o mobile.
+    const existingModule = document.getElementById(MODULE_ID);
+    if (existingModule) existingModule.remove();
 
     const section = document.createElement("section");
     section.id = MODULE_ID;
@@ -626,9 +622,7 @@
     addStyles();
 
     try {
-      const categoryLinks = await getCategoryLinks(
-        current.categoryUrl
-      );
+      const categoryLinks = await getCategoryLinks(current.categoryUrl);
 
       const results = await Promise.allSettled(
         current.product.recommendations.map(
