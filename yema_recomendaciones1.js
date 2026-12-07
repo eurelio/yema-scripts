@@ -287,20 +287,21 @@
     style.id = STYLE_ID;
 
     style.textContent = `
-      .yema-rec-container {
-        display: block;
-        width: 100%;
-        max-width: 100%;
-        flex: 0 0 100%;
-        box-sizing: border-box;
-      }
-
-     #${MODULE_ID} {
+     .yema-rec-container {
   display: block;
-  position: relative;
-  left: -70px;
-  width: calc(100% + 70px);
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
+  flex: 0 0 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+   #${MODULE_ID} {
+  display: block;
+  position: static;
+  width: 100%;
+  max-width: 100%;
   margin: 85px 0 26px;
   padding: 0;
   background: transparent;
