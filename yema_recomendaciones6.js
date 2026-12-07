@@ -479,20 +479,15 @@
   }
 
   function findDescriptionAnchor() {
-    const paragraphs = Array.from(
-      document.querySelectorAll(
-        ".product-vip__description p"
-      )
-    );
+  const paragraphs = [
+    ...document.querySelectorAll(".product-vip__description p")
+  ];
 
-    const matches = paragraphs.filter(paragraph =>
-      cleanText(paragraph.innerText).includes(
-        "Cada pedido se produce a demanda"
-      )
-    );
-
-    return matches[matches.length - 1] || null;
-  }
+  return paragraphs.find(p =>
+    p.innerText.includes("Cada pedido se produce a demanda") &&
+    p.getClientRects().length > 0
+  ) || null;
+}
 
   function render(products, anchor) {
     if (document.getElementById(MODULE_ID)) return;
